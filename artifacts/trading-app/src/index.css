@@ -1,0 +1,306 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-card-border: hsl(var(--card-border));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-popover-border: hsl(var(--popover-border));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-border: var(--primary-border);
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-secondary-border: var(--secondary-border);
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-muted-border: var(--muted-border);
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-accent-border: var(--accent-border);
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-destructive-border: var(--destructive-border);
+
+  --color-success: hsl(var(--success));
+  --color-success-foreground: hsl(var(--success-foreground));
+
+  --color-warning: hsl(var(--warning));
+  --color-warning-foreground: hsl(var(--warning-foreground));
+
+  --color-chart-1: hsl(var(--chart-1));
+  --color-chart-2: hsl(var(--chart-2));
+  --color-chart-3: hsl(var(--chart-3));
+  --color-chart-4: hsl(var(--chart-4));
+  --color-chart-5: hsl(var(--chart-5));
+
+  --color-sidebar: hsl(var(--sidebar));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-primary-border: var(--sidebar-primary-border);
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-accent-border: var(--sidebar-accent-border);
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+
+  --font-sans: var(--app-font-sans);
+  --font-serif: var(--app-font-serif);
+  --font-mono: var(--app-font-mono);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* ─── LIGHT MODE ────────────────────────────────────────────────────────────── */
+/* S Lucas Carpentry palette — warm off-white with bold red accent               */
+:root {
+  --button-outline: rgba(0, 0, 0, 0.12);
+  --badge-outline: rgba(0, 0, 0, 0.06);
+  --opaque-button-border-intensity: -8;
+  --elevate-1: rgba(0, 0, 0, 0.04);
+  --elevate-2: rgba(0, 0, 0, 0.09);
+
+  /* Surfaces */
+  --background:         0 0% 96%;      /* #F5F5F5 warm light */
+  --foreground:         0 0% 6%;       /* #0F0F0F near-black */
+  --border:             0 0% 86%;      /* #DBDBDB */
+
+  --card:               0 0% 100%;     /* pure white cards */
+  --card-foreground:    0 0% 6%;
+  --card-border:        0 0% 88%;
+
+  --popover:            0 0% 100%;
+  --popover-foreground: 0 0% 6%;
+  --popover-border:     0 0% 88%;
+
+  /* Sidebar — slightly darker than page */
+  --sidebar:                        0 0% 92%;
+  --sidebar-foreground:             0 0% 20%;
+  --sidebar-border:                 0 0% 84%;
+  --sidebar-primary:                358 82% 45%;
+  --sidebar-primary-foreground:     0 0% 100%;
+  --sidebar-accent:                 0 0% 87%;
+  --sidebar-accent-foreground:      0 0% 10%;
+  --sidebar-ring:                   358 82% 45%;
+
+  /* S Lucas red — primary brand colour */
+  --primary:            358 82% 45%;   /* #D41E23 */
+  --primary-foreground: 0 0% 100%;
+
+  --secondary:          0 0% 91%;
+  --secondary-foreground: 0 0% 10%;
+
+  --muted:              0 0% 91%;
+  --muted-foreground:   0 0% 44%;
+
+  --accent:             0 0% 89%;
+  --accent-foreground:  0 0% 10%;
+
+  --destructive:        358 82% 45%;
+  --destructive-foreground: 0 0% 100%;
+
+  --success:            142 60% 38%;
+  --success-foreground: 0 0% 100%;
+
+  --warning:            38 92% 48%;
+  --warning-foreground: 0 0% 100%;
+
+  --input:              0 0% 86%;
+  --ring:               358 82% 45%;
+
+  --chart-1:            142 60% 38%;   /* green — profit */
+  --chart-2:            358 82% 45%;   /* red — S Lucas brand */
+  --chart-3:            0 0% 44%;      /* grey */
+  --chart-4:            38 92% 48%;    /* amber */
+  --chart-5:            210 90% 52%;   /* blue */
+
+  --app-font-sans: 'Inter', sans-serif;
+  --app-font-serif: Georgia, serif;
+  --app-font-mono: 'JetBrains Mono', Menlo, monospace;
+  --radius: 0.25rem;  /* sharp corners — matches S Lucas angular style */
+
+  /* Auto-computed borders */
+  --sidebar-primary-border: hsl(from hsl(var(--sidebar-primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --sidebar-accent-border:  hsl(from hsl(var(--sidebar-accent))  h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --primary-border:         hsl(from hsl(var(--primary))          h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --secondary-border:       hsl(from hsl(var(--secondary))        h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --muted-border:           hsl(from hsl(var(--muted))            h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --accent-border:          hsl(from hsl(var(--accent))           h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --destructive-border:     hsl(from hsl(var(--destructive))      h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+}
+
+/* ─── DARK MODE ─────────────────────────────────────────────────────────────── */
+/* S Lucas Carpentry website — near-black with vivid red accent                  */
+.dark {
+  --button-outline: rgba(255, 255, 255, 0.08);
+  --badge-outline: rgba(255, 255, 255, 0.05);
+  --opaque-button-border-intensity: 9;
+  --elevate-1: rgba(255, 255, 255, 0.03);
+  --elevate-2: rgba(255, 255, 255, 0.07);
+
+  /* Surfaces — almost pure black, like the S Lucas site */
+  --background:         0 0% 5%;       /* #0D0D0D */
+  --foreground:         0 0% 97%;      /* #F7F7F7 */
+  --border:             0 0% 14%;      /* #242424 */
+
+  --card:               0 0% 8%;       /* #141414 */
+  --card-foreground:    0 0% 97%;
+  --card-border:        0 0% 15%;      /* #262626 */
+
+  --popover:            0 0% 9%;
+  --popover-foreground: 0 0% 97%;
+  --popover-border:     0 0% 15%;
+
+  /* Sidebar — fractionally darker than cards */
+  --sidebar:                        0 0% 4%;       /* #0A0A0A */
+  --sidebar-foreground:             0 0% 72%;
+  --sidebar-border:                 0 0% 12%;      /* #1F1F1F */
+  --sidebar-primary:                358 82% 52%;   /* S Lucas red */
+  --sidebar-primary-foreground:     0 0% 100%;
+  --sidebar-accent:                 0 0% 11%;      /* #1C1C1C */
+  --sidebar-accent-foreground:      0 0% 90%;
+  --sidebar-ring:                   358 82% 52%;
+
+  /* S Lucas red — #E82126 ≈ HSL 358 82% 52% */
+  --primary:            358 82% 52%;
+  --primary-foreground: 0 0% 100%;
+
+  --secondary:          0 0% 13%;
+  --secondary-foreground: 0 0% 90%;
+
+  --muted:              0 0% 12%;
+  --muted-foreground:   0 0% 54%;      /* #8A8A8A */
+
+  --accent:             0 0% 14%;
+  --accent-foreground:  0 0% 92%;
+
+  --destructive:        358 82% 52%;
+  --destructive-foreground: 0 0% 100%;
+
+  --success:            142 65% 42%;   /* green — profit (keep readable on dark) */
+  --success-foreground: 0 0% 100%;
+
+  --warning:            38 92% 50%;
+  --warning-foreground: 0 0% 5%;
+
+  --input:              0 0% 15%;
+  --ring:               358 82% 52%;   /* red focus ring */
+
+  --chart-1:            142 65% 42%;   /* green — profit */
+  --chart-2:            358 82% 52%;   /* red — S Lucas / loss */
+  --chart-3:            0 0% 54%;      /* grey */
+  --chart-4:            38 92% 50%;    /* amber */
+  --chart-5:            210 90% 60%;   /* blue */
+
+  /* Auto-computed borders */
+  --sidebar-primary-border: hsl(from hsl(var(--sidebar-primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --sidebar-accent-border:  hsl(from hsl(var(--sidebar-accent))  h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --primary-border:         hsl(from hsl(var(--primary))          h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --secondary-border:       hsl(from hsl(var(--secondary))        h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --muted-border:           hsl(from hsl(var(--muted))            h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --accent-border:          hsl(from hsl(var(--accent))           h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --destructive-border:     hsl(from hsl(var(--destructive))      h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+}
+
+/**
+ * Elevation system — hover/active surface brightening
+ */
+@layer utilities {
+  input[type='search']::-webkit-search-cancel-button {
+    @apply hidden;
+  }
+
+  [contenteditable][data-placeholder]:empty::before {
+    content: attr(data-placeholder);
+    color: hsl(var(--muted-foreground));
+    pointer-events: none;
+  }
+
+  .no-default-hover-elevate  {}
+  .no-default-active-elevate {}
+
+  .toggle-elevate::before,
+  .toggle-elevate-2::before {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: 0px;
+    border-radius: inherit;
+    z-index: -1;
+  }
+
+  .toggle-elevate.toggle-elevated::before {
+    background-color: var(--elevate-2);
+  }
+
+  .border.toggle-elevate::before { inset: -1px; }
+
+  .hover-elevate:not(.no-default-hover-elevate),
+  .active-elevate:not(.no-default-active-elevate),
+  .hover-elevate-2:not(.no-default-hover-elevate),
+  .active-elevate-2:not(.no-default-active-elevate) {
+    position: relative;
+    z-index: 0;
+  }
+
+  .hover-elevate:not(.no-default-hover-elevate)::after,
+  .active-elevate:not(.no-default-active-elevate)::after,
+  .hover-elevate-2:not(.no-default-hover-elevate)::after,
+  .active-elevate-2:not(.no-default-active-elevate)::after {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: 0px;
+    border-radius: inherit;
+    z-index: 999;
+  }
+
+  .hover-elevate:hover:not(.no-default-hover-elevate)::after,
+  .active-elevate:active:not(.no-default-active-elevate)::after {
+    background-color: var(--elevate-1);
+  }
+
+  .hover-elevate-2:hover:not(.no-default-hover-elevate)::after,
+  .active-elevate-2:active:not(.no-default-active-elevate)::after {
+    background-color: var(--elevate-2);
+  }
+
+  .border.hover-elevate:not(.no-hover-interaction-elevate)::after,
+  .border.active-elevate:not(.no-active-interaction-elevate)::after,
+  .border.hover-elevate-2:not(.no-hover-interaction-elevate)::after,
+  .border.active-elevate-2:not(.no-active-interaction-elevate)::after {
+    inset: -1px;
+  }
+}

@@ -1,0 +1,23 @@
+kind = "mobile"
+previewPath = "/mobile/"
+title = "Sebs Signals Mobile"
+version = "1.0.0"
+id = "artifacts/trading-app-mobile"
+router = "expo-domain"
+
+[[services]]
+name = "expo"
+ensurePreviewReachable = "/status"
+paths = [ "/mobile/" ]
+localPort = 24435
+
+[services.development]
+run = "pnpm --filter @workspace/trading-app-mobile run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/trading-app-mobile", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/trading-app-mobile", "run", "serve" ]
+
+[services.env]
+PORT = "24435"
+BASE_PATH = "/mobile/"

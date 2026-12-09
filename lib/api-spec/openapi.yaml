@@ -1,0 +1,788 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: AutoTrader API - automated stock and crypto trading via Alpaca
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: account
+    description: Alpaca account information
+  - name: portfolio
+    description: Portfolio positions and history
+  - name: watchlist
+    description: Symbol watchlist management
+  - name: market
+    description: Market data and quotes
+  - name: strategies
+    description: Trading strategy management
+  - name: trades
+    description: Trade history and manual execution
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /account:
+    get:
+      operationId: getAccount
+      tags: [account]
+      summary: Get Alpaca account info
+      responses:
+        "200":
+          description: Account info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+
+  /portfolio/summary:
+    get:
+      operationId: getPortfolioSummary
+      tags: [portfolio]
+      summary: Get portfolio summary with total value and P&L
+      responses:
+        "200":
+          description: Portfolio summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortfolioSummary"
+
+  /portfolio/positions:
+    get:
+      operationId: getPositions
+      tags: [portfolio]
+      summary: Get open positions
+      responses:
+        "200":
+          description: List of open positions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Position"
+
+  /portfolio/history:
+    get:
+      operationId: getPortfolioHistory
+      tags: [portfolio]
+      summary: Get portfolio value history for charting
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [1D, 1W, 1M, 3M, 1Y]
+            default: 1W
+      responses:
+        "200":
+          description: Portfolio value history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortfolioHistory"
+
+  /watchlist:
+    get:
+      operationId: getWatchlist
+      tags: [watchlist]
+      summary: Get all watchlist symbols with latest quotes
+      responses:
+        "200":
+          description: Watchlist with quotes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WatchlistItem"
+    post:
+      operationId: addToWatchlist
+      tags: [watchlist]
+      summary: Add a symbol to the watchlist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WatchlistInput"
+      responses:
+        "201":
+          description: Added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WatchlistItem"
+        "400":
+          description: Invalid symbol or already in watchlist
+
+  /watchlist/{symbol}:
+    delete:
+      operationId: removeFromWatchlist
+      tags: [watchlist]
+      summary: Remove a symbol from the watchlist
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Removed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "404":
+          description: Symbol not found
+
+  /market/search:
+    get:
+      operationId: searchSymbols
+      tags: [market]
+      summary: Search for stock and crypto symbols
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [stock, crypto, all]
+            default: all
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SymbolSearchResult"
+
+  /market/quote:
+    get:
+      operationId: getQuote
+      tags: [market]
+      summary: Get real-time quote for a symbol
+      parameters:
+        - name: symbol
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: assetType
+          in: query
+          schema:
+            type: string
+            enum: [stock, crypto]
+            default: stock
+      responses:
+        "200":
+          description: Quote data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quote"
+        "404":
+          description: Symbol not found
+
+  /strategies:
+    get:
+      operationId: getStrategies
+      tags: [strategies]
+      summary: Get all trading strategies
+      responses:
+        "200":
+          description: List of strategies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Strategy"
+    post:
+      operationId: createStrategy
+      tags: [strategies]
+      summary: Create a new trading strategy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StrategyInput"
+      responses:
+        "201":
+          description: Created strategy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Strategy"
+        "400":
+          description: Validation error
+
+  /strategies/{id}:
+    get:
+      operationId: getStrategy
+      tags: [strategies]
+      summary: Get a strategy by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Strategy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Strategy"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateStrategy
+      tags: [strategies]
+      summary: Update a strategy
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StrategyUpdate"
+      responses:
+        "200":
+          description: Updated strategy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Strategy"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteStrategy
+      tags: [strategies]
+      summary: Delete a strategy
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "404":
+          description: Not found
+
+  /strategies/{id}/toggle:
+    post:
+      operationId: toggleStrategy
+      tags: [strategies]
+      summary: Enable or disable a strategy
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated strategy status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Strategy"
+        "404":
+          description: Not found
+
+  /trades:
+    get:
+      operationId: getTrades
+      tags: [trades]
+      summary: Get trade history
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: symbol
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Trade history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Trade"
+    post:
+      operationId: executeTrade
+      tags: [trades]
+      summary: Execute a manual trade
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TradeInput"
+      responses:
+        "201":
+          description: Trade executed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Trade"
+        "400":
+          description: Trade failed
+
+  /trades/stats:
+    get:
+      operationId: getTradeStats
+      tags: [trades]
+      summary: Get trading statistics summary
+      responses:
+        "200":
+          description: Trade statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TradeStats"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required: [status]
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required: [success]
+
+    Account:
+      type: object
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+        currency:
+          type: string
+        buyingPower:
+          type: string
+        cash:
+          type: string
+        portfolioValue:
+          type: string
+        equity:
+          type: string
+        lastEquity:
+          type: string
+        longMarketValue:
+          type: string
+        shortMarketValue:
+          type: string
+        tradingBlocked:
+          type: boolean
+        accountBlocked:
+          type: boolean
+        patternDayTrader:
+          type: boolean
+        daytradeCount:
+          type: integer
+        daytradeEnabled:
+          type: boolean
+      required: [id, status, currency, buyingPower, cash, portfolioValue, equity, tradingBlocked, accountBlocked, patternDayTrader, daytradeCount, daytradeEnabled]
+
+    PortfolioSummary:
+      type: object
+      properties:
+        totalValue:
+          type: string
+        cash:
+          type: string
+        investedValue:
+          type: string
+        totalPnl:
+          type: string
+        totalPnlPercent:
+          type: string
+        dayPnl:
+          type: string
+        dayPnlPercent:
+          type: string
+        openPositions:
+          type: integer
+        activeStrategies:
+          type: integer
+        totalTrades:
+          type: integer
+      required: [totalValue, cash, investedValue, totalPnl, totalPnlPercent, dayPnl, dayPnlPercent, openPositions, activeStrategies, totalTrades]
+
+    PortfolioHistoryPoint:
+      type: object
+      properties:
+        timestamp:
+          type: string
+        value:
+          type: string
+      required: [timestamp, value]
+
+    PortfolioHistory:
+      type: object
+      properties:
+        period:
+          type: string
+        baseValue:
+          type: string
+        points:
+          type: array
+          items:
+            $ref: "#/components/schemas/PortfolioHistoryPoint"
+      required: [period, baseValue, points]
+
+    Position:
+      type: object
+      properties:
+        symbol:
+          type: string
+        assetType:
+          type: string
+          enum: [stock, crypto]
+        qty:
+          type: string
+        marketValue:
+          type: string
+        avgEntryPrice:
+          type: string
+        currentPrice:
+          type: string
+        unrealizedPnl:
+          type: string
+        unrealizedPnlPercent:
+          type: string
+        side:
+          type: string
+          enum: [long, short]
+        changeToday:
+          type: string
+        changeTodayPercent:
+          type: string
+      required: [symbol, assetType, qty, marketValue, avgEntryPrice, currentPrice, unrealizedPnl, unrealizedPnlPercent, side, changeToday, changeTodayPercent]
+
+    WatchlistItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        symbol:
+          type: string
+        name:
+          type: string
+        assetType:
+          type: string
+          enum: [stock, crypto]
+        price:
+          type: string
+        change:
+          type: string
+        changePercent:
+          type: string
+        volume:
+          type: ["string", "null"]
+        addedAt:
+          type: string
+      required: [id, symbol, name, assetType, price, change, changePercent, addedAt]
+
+    WatchlistInput:
+      type: object
+      properties:
+        symbol:
+          type: string
+          minLength: 1
+        assetType:
+          type: string
+          enum: [stock, crypto]
+          default: stock
+      required: [symbol]
+
+    SymbolSearchResult:
+      type: object
+      properties:
+        symbol:
+          type: string
+        name:
+          type: string
+        assetType:
+          type: string
+          enum: [stock, crypto]
+        exchange:
+          type: ["string", "null"]
+        tradable:
+          type: boolean
+      required: [symbol, name, assetType, tradable]
+
+    Quote:
+      type: object
+      properties:
+        symbol:
+          type: string
+        assetType:
+          type: string
+          enum: [stock, crypto]
+        price:
+          type: string
+        open:
+          type: string
+        high:
+          type: string
+        low:
+          type: string
+        previousClose:
+          type: string
+        change:
+          type: string
+        changePercent:
+          type: string
+        volume:
+          type: string
+        timestamp:
+          type: string
+      required: [symbol, assetType, price, open, high, low, previousClose, change, changePercent, volume, timestamp]
+
+    StrategyCondition:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [price_above, price_below, stop_loss, take_profit, rsi_oversold, rsi_overbought, ma_crossover_bullish, ma_crossover_bearish]
+        value:
+          type: ["number", "null"]
+        period:
+          type: ["integer", "null"]
+      required: [type]
+
+    StrategyAction:
+      type: object
+      properties:
+        side:
+          type: string
+          enum: [buy, sell]
+        orderType:
+          type: string
+          enum: [market, limit]
+        quantityType:
+          type: string
+          enum: [fixed, percentage_of_cash]
+        quantity:
+          type: number
+        limitPrice:
+          type: ["number", "null"]
+      required: [side, orderType, quantityType, quantity]
+
+    Strategy:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        symbol:
+          type: string
+        assetType:
+          type: string
+          enum: [stock, crypto]
+        direction:
+          type: string
+          enum: [long, short, both]
+        status:
+          type: string
+          enum: [active, paused]
+        conditions:
+          type: array
+          items:
+            $ref: "#/components/schemas/StrategyCondition"
+        action:
+          $ref: "#/components/schemas/StrategyAction"
+        notes:
+          type: ["string", "null"]
+        tradesExecuted:
+          type: integer
+        lastTriggeredAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required: [id, name, symbol, assetType, direction, status, conditions, action, tradesExecuted, createdAt, updatedAt]
+
+    StrategyInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        symbol:
+          type: string
+          minLength: 1
+        assetType:
+          type: string
+          enum: [stock, crypto]
+          default: stock
+        direction:
+          type: string
+          enum: [long, short, both]
+          default: long
+        conditions:
+          type: array
+          items:
+            $ref: "#/components/schemas/StrategyCondition"
+          minItems: 1
+        action:
+          $ref: "#/components/schemas/StrategyAction"
+        notes:
+          type: string
+      required: [name, symbol, conditions, action]
+
+    StrategyUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        symbol:
+          type: string
+        assetType:
+          type: string
+          enum: [stock, crypto]
+        direction:
+          type: string
+          enum: [long, short, both]
+        conditions:
+          type: array
+          items:
+            $ref: "#/components/schemas/StrategyCondition"
+        action:
+          $ref: "#/components/schemas/StrategyAction"
+        notes:
+          type: string
+
+    Trade:
+      type: object
+      properties:
+        id:
+          type: integer
+        symbol:
+          type: string
+        assetType:
+          type: string
+          enum: [stock, crypto]
+        side:
+          type: string
+          enum: [buy, sell]
+        qty:
+          type: string
+        price:
+          type: ["string", "null"]
+        orderType:
+          type: string
+          enum: [market, limit]
+        status:
+          type: string
+          enum: [pending, filled, cancelled, failed]
+        alpacaOrderId:
+          type: ["string", "null"]
+        strategyId:
+          type: ["integer", "null"]
+        strategyName:
+          type: ["string", "null"]
+        errorMessage:
+          type: ["string", "null"]
+        executedAt:
+          type: string
+      required: [id, symbol, assetType, side, qty, orderType, status, executedAt]
+
+    TradeInput:
+      type: object
+      properties:
+        symbol:
+          type: string
+          minLength: 1
+        assetType:
+          type: string
+          enum: [stock, crypto]
+          default: stock
+        side:
+          type: string
+          enum: [buy, sell]
+        orderType:
+          type: string
+          enum: [market, limit]
+          default: market
+        qty:
+          type: number
+        limitPrice:
+          type: ["number", "null"]
+      required: [symbol, side, qty]
+
+    TradeStats:
+      type: object
+      properties:
+        totalTrades:
+          type: integer
+        successfulTrades:
+          type: integer
+        failedTrades:
+          type: integer
+        totalBuys:
+          type: integer
+        totalSells:
+          type: integer
+        recentSymbols:
+          type: array
+          items:
+            type: string
+      required: [totalTrades, successfulTrades, failedTrades, totalBuys, totalSells, recentSymbols]
