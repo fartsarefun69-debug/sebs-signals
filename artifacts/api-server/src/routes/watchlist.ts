@@ -2,10 +2,11 @@ import { Router } from "express";
 import { db, watchlistTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { getCurrentPrice, getStockSnapshot, getCryptoLatestQuote, getCryptoLatestBar } from "../lib/alpaca";
+import { requireAuth, requireDeveloper } from "../middlewares/auth";
 
 const router = Router();
 
-router.get("/watchlist", async (req, res) => {
+router.get("/watchlist", requireAuth, async (req, res) => {
   try {
     const items = await db.select().from(watchlistTable);
     const withQuotes = await Promise.all(
@@ -76,7 +77,7 @@ router.get("/watchlist", async (req, res) => {
   }
 });
 
-router.post("/watchlist", async (req, res) => {
+router.post("/watchlist", requireDeveloper, async (req, res) => {
   try {
     const { symbol, assetType = "stock" } = req.body as { symbol: string; assetType: string };
     if (!symbol) {
@@ -123,9 +124,9 @@ router.post("/watchlist", async (req, res) => {
   }
 });
 
-router.delete("/watchlist/:symbol", async (req, res) => {
+router.delete("/watchlist/:symbol", requireDeveloper, async (req, res) => {
   try {
-    const symbol = req.params.symbol.toUpperCase();
+    const symbol = String(req.params.symbol).toUpperCase();
     const deleted = await db
       .delete(watchlistTable)
       .where(eq(watchlistTable.symbol, symbol))

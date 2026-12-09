@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColors } from '@/hooks/useColors';
 import { Feather } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
+import { useAuth } from '@clerk/expo';
 import * as Haptics from 'expo-haptics';
 import { formatGbp, toGbp } from '@/utils/currency';
 
@@ -178,17 +179,21 @@ function PickCard({ item, colors }: { item: Pick; colors: any }) {
 export default function InsightsScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const { getToken } = useAuth();
   const [category, setCategory] = useState<Category>('all');
   const [fetchKey, setFetchKey] = useState(0);
 
   const { data, isLoading, error, refetch } = useQuery<InsightsResponse>({
     queryKey: ['insights', category, fetchKey],
     queryFn: async () => {
+      const token = await getToken();
       const base = process.env.EXPO_PUBLIC_DOMAIN
         ? `https://${process.env.EXPO_PUBLIC_DOMAIN}`
         : '';
       const catParam = category === 'stocks' ? 'stocks' : category === 'crypto' ? 'crypto' : 'all';
-      const res = await fetch(`${base}/api/insights?category=${catParam}`);
+      const res = await fetch(`${base}/api/insights?category=${catParam}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
       if (!res.ok) throw new Error('Analysis failed');
       return res.json() as Promise<InsightsResponse>;
     },

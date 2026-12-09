@@ -1,5 +1,5 @@
 import { Layout } from "@/components/layout";
-import { useGetWatchlist, useSearchSymbols, useAddToWatchlist, useRemoveFromWatchlist } from "@workspace/api-client-react";
+import { useGetWatchlist, useSearchSymbols, useAddToWatchlist, useRemoveFromWatchlist, getSearchSymbolsQueryKey } from "@workspace/api-client-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency, formatPercent, formatNumber, getColorClass } from "@/lib/utils";
@@ -12,15 +12,17 @@ import { useState } from "react";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useQueryClient } from "@tanstack/react-query";
 import { getGetWatchlistQueryKey } from "@workspace/api-client-react";
+import { useMe } from "@/hooks/use-me";
 
 export default function Markets() {
+  const { isDeveloper } = useMe();
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearch = useDebounce(searchQuery, 300);
   
   const { data: watchlist, isLoading: isLoadingWatchlist } = useGetWatchlist();
   const { data: searchResults, isLoading: isLoadingSearch } = useSearchSymbols(
     { q: debouncedSearch, type: "all" },
-    { query: { enabled: debouncedSearch.length > 0 } }
+    { query: { queryKey: getSearchSymbolsQueryKey({ q: debouncedSearch, type: "all" }), enabled: debouncedSearch.length > 0 } }
   );
 
   const queryClient = useQueryClient();
@@ -63,6 +65,7 @@ export default function Markets() {
         </div>
 
         <div className="grid gap-6 md:grid-cols-3">
+          {isDeveloper && (
           <Card className="md:col-span-1 border-primary/20">
             <CardHeader>
               <CardTitle>Search Symbols</CardTitle>
@@ -111,8 +114,9 @@ export default function Markets() {
               </div>
             </CardContent>
           </Card>
+          )}
 
-          <Card className="md:col-span-2">
+          <Card className={isDeveloper ? "md:col-span-2" : "md:col-span-3"}>
             <CardHeader>
               <CardTitle>Watchlist</CardTitle>
             </CardHeader>
@@ -159,6 +163,7 @@ export default function Markets() {
                           {item.volume ? formatNumber(item.volume) : '-'}
                         </TableCell>
                         <TableCell className="text-right">
+                          {isDeveloper && (
                           <Button 
                             variant="ghost" 
                             size="icon" 
@@ -168,6 +173,7 @@ export default function Markets() {
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>
+                          )}
                         </TableCell>
                       </TableRow>
                     ))}

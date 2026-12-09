@@ -3,10 +3,11 @@ import { db, tradeLogTable, strategiesTable } from "@workspace/db";
 import { eq, desc, count, sql } from "drizzle-orm";
 import { placeAlpacaOrder } from "../lib/alpaca";
 import type { PlaceOrderParams } from "../lib/alpaca";
+import { requireAuth, requireDeveloper } from "../middlewares/auth";
 
 const router = Router();
 
-router.get("/trades", async (req, res) => {
+router.get("/trades", requireAuth, async (req, res) => {
   try {
     const limit = Math.min(parseInt(String(req.query.limit || "50")), 200);
     const symbol = req.query.symbol ? String(req.query.symbol).toUpperCase() : undefined;
@@ -60,7 +61,7 @@ router.get("/trades", async (req, res) => {
   }
 });
 
-router.get("/trades/stats", async (req, res) => {
+router.get("/trades/stats", requireAuth, async (req, res) => {
   try {
     const [totals] = await db
       .select({ total: count() })
@@ -106,7 +107,7 @@ router.get("/trades/stats", async (req, res) => {
   }
 });
 
-router.post("/trades", async (req, res) => {
+router.post("/trades", requireDeveloper, async (req, res) => {
   try {
     const body = req.body as {
       symbol: string;

@@ -1,94 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" fill="none">
-  <!-- Black background -->
-  <rect width="220" height="220" fill="#0D0D0D"/>
-
-  <!-- Outer badge — white fill (creates white border when inner black is layered on top) -->
-  <polygon
-    points="50,6 170,6 214,50 214,170 170,214 50,214 6,170 6,50"
-    fill="white"
-  />
-
-  <!-- Inner badge — black fill -->
-  <polygon
-    points="54,13 166,13 207,54 207,166 166,207 54,207 13,166 13,54"
-    fill="#0D0D0D"
-  />
-
-  <!-- Red accent border — outer -->
-  <polygon
-    points="50,6 170,6 214,50 214,170 170,214 50,214 6,170 6,50"
-    fill="none" stroke="#E82126" stroke-width="2"
-  />
-
-  <!-- Red accent border — inner (double-line effect) -->
-  <polygon
-    points="58,20 162,20 200,58 200,162 162,200 58,200 20,162 20,58"
-    fill="none" stroke="#E82126" stroke-width="1.5"
-  />
-
-  <!-- ── Candlestick chart (replaces saw) ── -->
-  <!-- Floor line -->
-  <line x1="62" y1="72" x2="158" y2="72" stroke="#E82126" stroke-width="0.8" stroke-dasharray="2,2"/>
-
-  <!-- Candle 1 — bearish (red) -->
-  <line x1="72" y1="44" x2="72" y2="40" stroke="#E82126" stroke-width="1.5"/>
-  <rect x="68.5" y="44" width="7" height="18" fill="#E82126"/>
-  <line x1="72" y1="62" x2="72" y2="66" stroke="#E82126" stroke-width="1.5"/>
-
-  <!-- Candle 2 — bullish (white) -->
-  <line x1="86" y1="38" x2="86" y2="34" stroke="white" stroke-width="1.5"/>
-  <rect x="82.5" y="38" width="7" height="24" fill="white"/>
-  <line x1="86" y1="62" x2="86" y2="66" stroke="white" stroke-width="1.5"/>
-
-  <!-- Candle 3 — bullish (white, tall) -->
-  <line x1="100" y1="30" x2="100" y2="26" stroke="white" stroke-width="1.5"/>
-  <rect x="96.5" y="30" width="7" height="28" fill="white"/>
-  <line x1="100" y1="58" x2="100" y2="63" stroke="white" stroke-width="1.5"/>
-
-  <!-- Candle 4 — bearish (red) -->
-  <line x1="114" y1="36" x2="114" y2="31" stroke="#E82126" stroke-width="1.5"/>
-  <rect x="110.5" y="36" width="7" height="18" fill="#E82126"/>
-  <line x1="114" y1="54" x2="114" y2="58" stroke="#E82126" stroke-width="1.5"/>
-
-  <!-- Candle 5 — bullish (white) -->
-  <line x1="128" y1="28" x2="128" y2="24" stroke="white" stroke-width="1.5"/>
-  <rect x="124.5" y="28" width="7" height="30" fill="white"/>
-  <line x1="128" y1="58" x2="128" y2="63" stroke="white" stroke-width="1.5"/>
-
-  <!-- Candle 6 — bullish (white, tallest) -->
-  <line x1="142" y1="22" x2="142" y2="18" stroke="white" stroke-width="1.5"/>
-  <rect x="138.5" y="22" width="7" height="34" fill="white"/>
-  <line x1="142" y1="56" x2="142" y2="62" stroke="white" stroke-width="1.5"/>
-
-  <!-- Divider line below candles -->
-  <line x1="30" y1="78" x2="190" y2="78" stroke="white" stroke-width="1.2"/>
-
-  <!-- ── "SEBS" — large white bold text ── -->
-  <text
-    x="110" y="130"
-    font-family="'Arial Black', 'Impact', sans-serif"
-    font-size="58"
-    font-weight="900"
-    fill="white"
-    text-anchor="middle"
-    letter-spacing="3"
-  >SEBS</text>
-
-  <!-- Red dash decorations flanking SIGNALS -->
-  <line x1="28" y1="152" x2="48" y2="152" stroke="#E82126" stroke-width="2.5"/>
-  <line x1="172" y1="152" x2="192" y2="152" stroke="#E82126" stroke-width="2.5"/>
-
-  <!-- ── "SIGNALS" — red bold text ── -->
-  <text
-    x="110" y="162"
-    font-family="'Arial Black', 'Impact', sans-serif"
-    font-size="28"
-    font-weight="900"
-    fill="#E82126"
-    text-anchor="middle"
-    letter-spacing="2"
-  >SIGNALS</text>
-
-  <!-- Bottom divider line -->
-  <line x1="30" y1="170" x2="190" y2="170" stroke="white" stroke-width="1.2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none">
+  <rect width="120" height="120" fill="#0D0D0D"/>
+  <polygon points="60,8 106,34 106,86 60,112 14,86 14,34" fill="#141414" stroke="#F7F7F7" stroke-width="3.5"/>
+  <line x1="38" y1="36" x2="38" y2="84" stroke="#E82126" stroke-width="3"/>
+  <rect x="33" y="48" width="10" height="24" fill="#E82126"/>
+  <line x1="60" y1="28" x2="60" y2="90" stroke="#F7F7F7" stroke-width="3"/>
+  <rect x="55" y="40" width="10" height="32" fill="#F7F7F7"/>
+  <line x1="82" y1="38" x2="82" y2="82" stroke="#E82126" stroke-width="3"/>
+  <rect x="77" y="46" width="10" height="20" fill="#E82126"/>
 </svg>

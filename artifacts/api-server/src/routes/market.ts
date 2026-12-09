@@ -6,10 +6,11 @@ import {
   getCryptoLatestBar,
   getStockLatestBar,
 } from "../lib/alpaca";
+import { requireAuth } from "../middlewares/auth";
 
 const router = Router();
 
-router.get("/market/search", async (req, res) => {
+router.get("/market/search", requireAuth, async (req, res) => {
   try {
     const q = String(req.query.q || "").trim();
     const type = String(req.query.type || "all");
@@ -44,7 +45,7 @@ router.get("/market/search", async (req, res) => {
   }
 });
 
-router.get("/market/quote", async (req, res) => {
+router.get("/market/quote", requireAuth, async (req, res) => {
   try {
     const symbol = String(req.query.symbol || "").toUpperCase();
     const assetType = String(req.query.assetType || "stock");

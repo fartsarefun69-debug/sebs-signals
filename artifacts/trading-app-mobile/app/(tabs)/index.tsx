@@ -17,12 +17,16 @@ import {
   useGetTrades,
 } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
+import { useClerk } from '@clerk/expo';
 import { formatGbp, formatPercent, pnlColor } from '@/utils/currency';
+import { useMe } from '@/hooks/useMe';
 
 export default function DashboardScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
+  const { signOut } = useClerk();
+  const { isDeveloper } = useMe();
   const [refreshing, setRefreshing] = useState(false);
 
   const { data: summary, isLoading: loadingSummary } = useGetPortfolioSummary();
@@ -118,9 +122,27 @@ export default function DashboardScreen() {
         <Text style={s.logo}>
           SEBS<Text style={s.logoAccent}>·</Text>SIGNALS
         </Text>
-        <View style={s.liveDot}>
-          <View style={s.liveDotCircle} />
-          <Text style={s.liveText}>LIVE</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <View style={s.liveDot}>
+            <View
+              style={[
+                s.liveDotCircle,
+                { backgroundColor: isDeveloper ? colors.primary : colors.success },
+              ]}
+            />
+            <Text style={s.liveText}>{isDeveloper ? 'DEV' : 'VIEW ONLY'}</Text>
+          </View>
+          <TouchableOpacity
+            onPress={() => signOut()}
+            style={{
+              padding: 6,
+              borderRadius: colors.radius,
+              backgroundColor: colors.muted,
+            }}
+            accessibilityLabel="Sign out"
+          >
+            <Feather name="log-out" size={14} color={colors.mutedForeground} />
+          </TouchableOpacity>
         </View>
       </View>
 

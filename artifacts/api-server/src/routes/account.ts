@@ -1,9 +1,10 @@
 import { Router } from "express";
 import { getAlpacaAccount } from "../lib/alpaca";
+import { requireAuth } from "../middlewares/auth";
 
 const router = Router();
 
-router.get("/account", async (req, res) => {
+router.get("/account", requireAuth, async (req, res) => {
   try {
     const acct = await getAlpacaAccount();
     res.json({

@@ -2,8 +2,11 @@ import { Router } from "express";
 import { db, strategiesTable } from "@workspace/db";
 import { eq, desc } from "drizzle-orm";
 import type { StrategyCondition, StrategyAction } from "@workspace/db";
+import { requireDeveloper } from "../middlewares/auth";
 
 const router = Router();
+
+router.use("/strategies", requireDeveloper);
 
 router.get("/strategies", async (req, res) => {
   try {

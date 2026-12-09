@@ -7,10 +7,11 @@ import {
 import { db } from "@workspace/db";
 import { strategiesTable, tradeLogTable } from "@workspace/db";
 import { eq, count } from "drizzle-orm";
+import { requireAuth } from "../middlewares/auth";
 
 const router = Router();
 
-router.get("/portfolio/summary", async (req, res) => {
+router.get("/portfolio/summary", requireAuth, async (req, res) => {
   try {
     const [acct, positions, [{ activeCount }], [{ tradeCount }]] =
       await Promise.all([
@@ -60,7 +61,7 @@ router.get("/portfolio/summary", async (req, res) => {
   }
 });
 
-router.get("/portfolio/positions", async (req, res) => {
+router.get("/portfolio/positions", requireAuth, async (req, res) => {
   try {
     const positions = await getAlpacaPositions();
     const mapped = positions.map((p) => ({
@@ -83,7 +84,7 @@ router.get("/portfolio/positions", async (req, res) => {
   }
 });
 
-router.get("/portfolio/history", async (req, res) => {
+router.get("/portfolio/history", requireAuth, async (req, res) => {
   try {
     const period = String(req.query.period || "1W");
     const history = await getAlpacaPortfolioHistory(period);

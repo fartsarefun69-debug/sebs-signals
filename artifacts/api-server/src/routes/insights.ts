@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { logger } from "../lib/logger.js";
+import { requireDeveloper } from "../middlewares/auth";
 
 const router = Router();
 
@@ -74,7 +75,7 @@ function buildMarketContext(
 }
 
 // GET /api/insights
-router.get("/insights", async (req, res) => {
+router.get("/insights", requireDeveloper, async (req, res) => {
   const category = (req.query.category as string) ?? "all";
 
   try {

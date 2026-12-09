@@ -24,11 +24,13 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
 import { formatGbp, formatPercent, pnlColor } from '@/utils/currency';
+import { useMe } from '@/hooks/useMe';
 
 export default function MarketsScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
+  const { isDeveloper } = useMe();
   const [query, setQuery] = useState('');
   const [refreshing, setRefreshing] = useState(false);
 
@@ -167,19 +169,21 @@ export default function MarketsScreen() {
       {/* Header + Search */}
       <View style={s.header}>
         <Text style={s.title}>Markets</Text>
-        <View style={s.searchBar}>
-          <Feather name="search" size={18} color={colors.mutedForeground} />
-          <TextInput
-            style={s.searchInput}
-            placeholder="Search stocks, crypto..."
-            placeholderTextColor={colors.mutedForeground}
-            value={query}
-            onChangeText={setQuery}
-            autoCapitalize="characters"
-            clearButtonMode="while-editing"
-          />
-          {searching && <ActivityIndicator size="small" color={colors.primary} />}
-        </View>
+        {isDeveloper && (
+          <View style={s.searchBar}>
+            <Feather name="search" size={18} color={colors.mutedForeground} />
+            <TextInput
+              style={s.searchInput}
+              placeholder="Search stocks, crypto..."
+              placeholderTextColor={colors.mutedForeground}
+              value={query}
+              onChangeText={setQuery}
+              autoCapitalize="characters"
+              clearButtonMode="while-editing"
+            />
+            {searching && <ActivityIndicator size="small" color={colors.primary} />}
+          </View>
+        )}
       </View>
 
       {/* Search results */}
@@ -248,13 +252,15 @@ export default function MarketsScreen() {
                   {formatPercent(item.changePercent ?? '0')}
                 </Text>
               </View>
-              <TouchableOpacity
-                style={s.deleteBtn}
-                onPress={() => handleRemove(item.symbol)}
-                disabled={removeMutation.isPending}
-              >
-                <Feather name="trash-2" size={18} color={colors.mutedForeground} />
-              </TouchableOpacity>
+              {isDeveloper && (
+                <TouchableOpacity
+                  style={s.deleteBtn}
+                  onPress={() => handleRemove(item.symbol)}
+                  disabled={removeMutation.isPending}
+                >
+                  <Feather name="trash-2" size={18} color={colors.mutedForeground} />
+                </TouchableOpacity>
+              )}
             </View>
           );
         }}
