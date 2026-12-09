@@ -12,7 +12,8 @@
         "image": "latest"
       },
       "env": {
-        "EXPO_PUBLIC_DOMAIN": "0768ef9c-c8b8-4fab-bf48-eec5fcdf8ea1-00-yiid9bsrmrmf.janeway.replit.dev"
+        "EXPO_PUBLIC_DOMAIN": "auto-trade-bot-seblucas.replit.app",
+        "EXPO_PUBLIC_CLERK_PROXY_URL": "https://auto-trade-bot-seblucas.replit.app/api/__clerk"
       }
     },
     "production": {
