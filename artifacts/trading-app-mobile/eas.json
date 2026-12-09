@@ -8,7 +8,8 @@
       "distribution": "internal",
       "pnpm": "10.26.1",
       "android": {
-        "buildType": "apk"
+        "buildType": "apk",
+        "image": "latest"
       },
       "env": {
         "EXPO_PUBLIC_DOMAIN": "0768ef9c-c8b8-4fab-bf48-eec5fcdf8ea1-00-yiid9bsrmrmf.janeway.replit.dev"
@@ -17,7 +18,8 @@
     "production": {
       "pnpm": "10.26.1",
       "android": {
-        "buildType": "apk"
+        "buildType": "apk",
+        "image": "latest"
       }
     }
   }
