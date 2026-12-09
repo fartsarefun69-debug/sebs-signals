@@ -101,13 +101,13 @@ export async function resolveUserRole(userId: string): Promise<ResolvedUser> {
 }
 
 /**
- * Idempotently ensures the configured developer email(s) exist in the current
- * Clerk instance (development or production) with publicMetadata.role = "developer".
- * Never assigns a hardcoded password; users sign in via email code or OAuth.
+ * Idempotently ensures the configured developer email(s) have the "developer" role
+ * once they have signed up, and cleans up any unused passwordless stub accounts
+ * that would otherwise block normal sign-up with a password.
  */
 export async function ensureDeveloperAccount(): Promise<void> {
   if (!process.env.CLERK_SECRET_KEY) {
-    logger.warn("CLERK_SECRET_KEY not set; skipping developer account seeding");
+    logger.warn("CLERK_SECRET_KEY not set; skipping developer account sync");
     return;
   }
 
@@ -121,6 +121,21 @@ export async function ensureDeveloperAccount(): Promise<void> {
 
       if (existing.data.length > 0) {
         const user = existing.data[0];
+        const isUnusedPasswordlessStub =
+          !user.passwordEnabled &&
+          (user.externalAccounts?.length ?? 0) === 0 &&
+          !user.lastSignInAt;
+
+        if (isUnusedPasswordlessStub) {
+          await clerkClient.users.deleteUser(user.id);
+          invalidateUserRoleCache(user.id);
+          logger.info(
+            { userId: user.id, email },
+            "Removed unused passwordless developer stub so user can sign up with their own password",
+          );
+          continue;
+        }
+
         const meta = (user.publicMetadata ?? {}) as Record<string, unknown>;
         if (meta.role !== "developer") {
           await clerkClient.users.updateUserMetadata(user.id, {
@@ -134,20 +149,9 @@ export async function ensureDeveloperAccount(): Promise<void> {
         } else {
           logger.info({ userId: user.id, email }, "Developer account already configured");
         }
-      } else {
-        const created = await clerkClient.users.createUser({
-          emailAddress: [email],
-          firstName: "Sebastian",
-          lastName: "Lucas",
-          skipPasswordRequirement: true,
-          publicMetadata: {
-            role: "developer",
-          },
-        });
-        logger.info({ userId: created.id, email }, "Seeded developer account in Clerk");
       }
     } catch (err) {
-      logger.error({ err, email }, "Failed to seed developer account");
+      logger.error({ err, email }, "Failed to sync developer account");
     }
   }
 }

@@ -29,6 +29,8 @@ function useWarmUpBrowser() {
   }, []);
 }
 
+type AuthMode = 'password' | 'email_code';
+
 export default function SignInScreen() {
   useWarmUpBrowser();
   const colors = useColors();
@@ -37,10 +39,12 @@ export default function SignInScreen() {
   const { signIn, errors, fetchStatus } = useSignIn();
   const { startSSOFlow } = useSSO();
 
+  const [mode, setMode] = useState<AuthMode>('password');
   const [emailAddress, setEmailAddress] = useState('');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
-  const [oauthError, setOauthError] = useState('');
+  const [emailCodeSent, setEmailCodeSent] = useState(false);
+  const [formError, setFormError] = useState('');
   const [oauthLoading, setOauthLoading] = useState(false);
 
   const navigateHome = useCallback(
@@ -56,8 +60,8 @@ export default function SignInScreen() {
     [router],
   );
 
-  const handleSubmit = async () => {
-    setOauthError('');
+  const handlePasswordSubmit = async () => {
+    setFormError('');
     const { error } = await signIn.password({
       emailAddress: emailAddress.trim(),
       password,
@@ -76,15 +80,56 @@ export default function SignInScreen() {
     }
   };
 
-  const handleVerify = async () => {
+  const handleSendEmailCode = async () => {
+    setFormError('');
+    const { error: createError } = await signIn.create({
+      identifier: emailAddress.trim(),
+    });
+    if (createError) {
+      setFormError(createError.longMessage || createError.message || 'Could not start sign-in');
+      return;
+    }
+
+    const { error: sendError } = await signIn.emailCode.sendCode();
+    if (sendError) {
+      setFormError(sendError.longMessage || sendError.message || 'Could not send verification code');
+      return;
+    }
+
+    setEmailCodeSent(true);
+  };
+
+  const handleVerifyEmailCode = async () => {
+    setFormError('');
+    const { error } = await signIn.emailCode.verifyCode({
+      code: code.trim(),
+    });
+    if (error) {
+      setFormError(error.longMessage || error.message || 'Invalid verification code');
+      return;
+    }
+    if (signIn.status === 'complete') {
+      await signIn.finalize({ navigate: navigateHome });
+    }
+  };
+
+  const handleVerifyMfa = async () => {
+    setFormError('');
     await signIn.mfa.verifyEmailCode({ code: code.trim() });
     if (signIn.status === 'complete') {
       await signIn.finalize({ navigate: navigateHome });
     }
   };
 
+  const handleReset = async () => {
+    setFormError('');
+    setCode('');
+    setEmailCodeSent(false);
+    await signIn.reset();
+  };
+
   const handleGoogleSignIn = useCallback(async () => {
-    setOauthError('');
+    setFormError('');
     setOauthLoading(true);
     try {
       const { createdSessionId, setActive } = await startSSOFlow({
@@ -102,7 +147,7 @@ export default function SignInScreen() {
         });
       }
     } catch (err: unknown) {
-      setOauthError(err instanceof Error ? err.message : 'Google sign-in failed');
+      setFormError(err instanceof Error ? err.message : 'Google sign-in failed');
     } finally {
       setOauthLoading(false);
     }
@@ -128,7 +173,29 @@ export default function SignInScreen() {
       borderColor: colors.border,
       padding: 20,
     },
-    title: { fontSize: 20, fontFamily: 'Inter_700Bold', color: colors.foreground, marginBottom: 16 },
+    title: { fontSize: 20, fontFamily: 'Inter_700Bold', color: colors.foreground, marginBottom: 14 },
+    modeRow: {
+      flexDirection: 'row',
+      backgroundColor: colors.input,
+      borderRadius: colors.radius,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: 3,
+      marginBottom: 16,
+    },
+    modeTab: {
+      flex: 1,
+      paddingVertical: 8,
+      alignItems: 'center',
+      borderRadius: Math.max(2, colors.radius - 2),
+    },
+    modeTabActive: {
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    modeTabText: { fontSize: 12, fontFamily: 'Inter_600SemiBold', color: colors.mutedForeground },
+    modeTabTextActive: { color: colors.foreground },
     label: {
       fontSize: 11,
       fontFamily: 'Inter_600SemiBold',
@@ -181,12 +248,13 @@ export default function SignInScreen() {
     linkText: { fontSize: 13, fontFamily: 'Inter_700Bold', color: colors.primary },
   });
 
-  if (signIn.status === 'needs_client_trust') {
+  if (emailCodeSent || signIn.status === 'needs_client_trust') {
+    const isMfa = signIn.status === 'needs_client_trust' && !emailCodeSent;
     return (
       <ScrollView style={s.container} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
         <View style={s.brandRow}>
           <Text style={s.logo}>SEBS<Text style={s.logoAccent}>·</Text>SIGNALS</Text>
-          <Text style={s.subtitle}>Enter the verification code sent to your email</Text>
+          <Text style={s.subtitle}>Enter the 6-digit code sent to {emailAddress.trim() || 'your email'}</Text>
         </View>
         <View style={s.card}>
           <Text style={s.title}>Verify Sign In</Text>
@@ -200,23 +268,22 @@ export default function SignInScreen() {
             keyboardType="numeric"
           />
           {errors.fields.code && <Text style={s.error}>{errors.fields.code.message}</Text>}
+          {formError !== '' && <Text style={s.error}>{formError}</Text>}
           <Pressable
-            style={[s.button, fetchStatus === 'fetching' && s.buttonDisabled]}
-            onPress={handleVerify}
-            disabled={fetchStatus === 'fetching'}
+            style={[s.button, (!code.trim() || fetchStatus === 'fetching') && s.buttonDisabled]}
+            onPress={isMfa ? handleVerifyMfa : handleVerifyEmailCode}
+            disabled={!code.trim() || fetchStatus === 'fetching'}
           >
+            {fetchStatus === 'fetching' && <ActivityIndicator color="#FFF" size="small" />}
             <Text style={s.buttonText}>Verify &amp; Continue</Text>
           </Pressable>
           <Pressable
             style={[s.secondaryBtn, { marginTop: 10 }]}
-            onPress={() => signIn.mfa.sendEmailCode()}
+            onPress={() => (isMfa ? signIn.mfa.sendEmailCode() : signIn.emailCode.sendCode())}
           >
             <Text style={s.secondaryBtnText}>Resend code</Text>
           </Pressable>
-          <Pressable
-            style={[s.secondaryBtn, { marginTop: 8 }]}
-            onPress={() => signIn.reset()}
-          >
+          <Pressable style={[s.secondaryBtn, { marginTop: 8 }]} onPress={handleReset}>
             <Text style={s.secondaryBtnText}>Start over</Text>
           </Pressable>
         </View>
@@ -234,6 +301,31 @@ export default function SignInScreen() {
       <View style={s.card}>
         <Text style={s.title}>Log In</Text>
 
+        <View style={s.modeRow}>
+          <Pressable
+            style={[s.modeTab, mode === 'password' && s.modeTabActive]}
+            onPress={() => {
+              setMode('password');
+              setFormError('');
+            }}
+          >
+            <Text style={[s.modeTabText, mode === 'password' && s.modeTabTextActive]}>
+              Password
+            </Text>
+          </Pressable>
+          <Pressable
+            style={[s.modeTab, mode === 'email_code' && s.modeTabActive]}
+            onPress={() => {
+              setMode('email_code');
+              setFormError('');
+            }}
+          >
+            <Text style={[s.modeTabText, mode === 'email_code' && s.modeTabTextActive]}>
+              Email Code
+            </Text>
+          </Pressable>
+        </View>
+
         <Text style={s.label}>Email address</Text>
         <TextInput
           style={s.input}
@@ -246,30 +338,50 @@ export default function SignInScreen() {
         />
         {errors.fields.identifier && <Text style={s.error}>{errors.fields.identifier.message}</Text>}
 
-        <Text style={s.label}>Password</Text>
-        <TextInput
-          style={s.input}
-          secureTextEntry
-          value={password}
-          onChangeText={setPassword}
-          placeholder="Enter password"
-          placeholderTextColor={colors.mutedForeground}
-        />
-        {errors.fields.password && <Text style={s.error}>{errors.fields.password.message}</Text>}
-        {oauthError !== '' && <Text style={s.error}>{oauthError}</Text>}
+        {mode === 'password' && (
+          <>
+            <Text style={s.label}>Password</Text>
+            <TextInput
+              style={s.input}
+              secureTextEntry
+              value={password}
+              onChangeText={setPassword}
+              placeholder="Enter password"
+              placeholderTextColor={colors.mutedForeground}
+            />
+            {errors.fields.password && <Text style={s.error}>{errors.fields.password.message}</Text>}
+          </>
+        )}
 
-        <Pressable
-          style={[s.button, (!emailAddress || !password || fetchStatus === 'fetching') && s.buttonDisabled]}
-          onPress={handleSubmit}
-          disabled={!emailAddress || !password || fetchStatus === 'fetching'}
-        >
-          {fetchStatus === 'fetching' ? (
-            <ActivityIndicator color="#FFF" size="small" />
-          ) : (
-            <Feather name="log-in" size={16} color="#FFF" />
-          )}
-          <Text style={s.buttonText}>Continue</Text>
-        </Pressable>
+        {formError !== '' && <Text style={s.error}>{formError}</Text>}
+
+        {mode === 'password' ? (
+          <Pressable
+            style={[s.button, (!emailAddress || !password || fetchStatus === 'fetching') && s.buttonDisabled]}
+            onPress={handlePasswordSubmit}
+            disabled={!emailAddress || !password || fetchStatus === 'fetching'}
+          >
+            {fetchStatus === 'fetching' ? (
+              <ActivityIndicator color="#FFF" size="small" />
+            ) : (
+              <Feather name="log-in" size={16} color="#FFF" />
+            )}
+            <Text style={s.buttonText}>Continue</Text>
+          </Pressable>
+        ) : (
+          <Pressable
+            style={[s.button, (!emailAddress || fetchStatus === 'fetching') && s.buttonDisabled]}
+            onPress={handleSendEmailCode}
+            disabled={!emailAddress || fetchStatus === 'fetching'}
+          >
+            {fetchStatus === 'fetching' ? (
+              <ActivityIndicator color="#FFF" size="small" />
+            ) : (
+              <Feather name="mail" size={16} color="#FFF" />
+            )}
+            <Text style={s.buttonText}>Send Sign-In Code</Text>
+          </Pressable>
+        )}
 
         <View style={s.divider}>
           <View style={s.dividerLine} />

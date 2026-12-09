@@ -33,6 +33,27 @@ router.get("/me", requireAuth, async (req: AuthenticatedRequest, res) => {
   }
 });
 
+router.post("/me/password", requireAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    const { password } = req.body as { password?: string };
+    if (!password || typeof password !== "string" || password.length < 8) {
+      res.status(400).json({ error: "Password must be at least 8 characters long" });
+      return;
+    }
+
+    await clerkClient.users.updateUser(req.userId!, { password });
+    res.json({ success: true });
+  } catch (err: unknown) {
+    req.log.error({ err }, "Failed to update password");
+    const clerkErrors = (err as { errors?: Array<{ longMessage?: string; message?: string }> })?.errors;
+    const message =
+      clerkErrors?.[0]?.longMessage ||
+      clerkErrors?.[0]?.message ||
+      "Failed to update password. Try a stronger password.";
+    res.status(400).json({ error: message });
+  }
+});
+
 router.get("/admin/users", requireDeveloper, async (req, res) => {
   try {
     const list = await clerkClient.users.getUserList({
