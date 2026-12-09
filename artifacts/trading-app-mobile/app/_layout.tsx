@@ -1,7 +1,8 @@
 import React, { useEffect } from 'react';
-import { Appearance, View, ActivityIndicator } from 'react-native';
+import { Appearance, View, Text, ActivityIndicator } from 'react-native';
 import { ClerkProvider, ClerkLoaded, ClerkLoading } from '@clerk/expo';
 import { tokenCache } from '@clerk/expo/token-cache';
+import { publishableKeyFromHost } from '@clerk/shared/keys';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
@@ -26,12 +27,17 @@ import { initExchangeRate } from '@/utils/currency';
 Appearance.setColorScheme?.('dark');
 
 // Point the API client at our dev/prod server
-const domain = process.env.EXPO_PUBLIC_DOMAIN;
+const domain = process.env.EXPO_PUBLIC_DOMAIN || '';
 if (domain) {
   setBaseUrl(`https://${domain}`);
 }
 
-const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY || '';
+const publishableKey =
+  publishableKeyFromHost(
+    domain,
+    process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY || '',
+  ) || '';
+
 const proxyUrl = process.env.EXPO_PUBLIC_CLERK_PROXY_URL || undefined;
 
 SplashScreen.preventAutoHideAsync();
@@ -91,20 +97,52 @@ export default function RootLayout() {
 
   if (!fontsLoaded && !fontError) return null;
 
+  if (!publishableKey) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: '#0D0D0D',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: 24,
+        }}
+      >
+        <Text
+          style={{
+            color: '#F7F7F7',
+            fontSize: 16,
+            fontFamily: 'Inter_600SemiBold',
+            textAlign: 'center',
+          }}
+        >
+          Authentication is not configured for this build.
+        </Text>
+      </View>
+    );
+  }
+
   return (
-    <ClerkProvider
-      publishableKey={publishableKey}
-      tokenCache={tokenCache}
-      proxyUrl={proxyUrl}
-    >
-      <ClerkLoading>
-        <View style={{ flex: 1, backgroundColor: '#0D0D0D', alignItems: 'center', justifyContent: 'center' }}>
-          <ActivityIndicator size="large" color="#E82126" />
-        </View>
-      </ClerkLoading>
-      <ClerkLoaded>
-        <SafeAreaProvider>
-          <ErrorBoundary>
+    <SafeAreaProvider>
+      <ErrorBoundary>
+        <ClerkProvider
+          publishableKey={publishableKey}
+          tokenCache={tokenCache}
+          proxyUrl={proxyUrl}
+        >
+          <ClerkLoading>
+            <View
+              style={{
+                flex: 1,
+                backgroundColor: '#0D0D0D',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <ActivityIndicator size="large" color="#E82126" />
+            </View>
+          </ClerkLoading>
+          <ClerkLoaded>
             <QueryClientProvider client={queryClient}>
               <GestureHandlerRootView style={{ flex: 1 }}>
                 <KeyboardProvider>
@@ -112,9 +150,9 @@ export default function RootLayout() {
                 </KeyboardProvider>
               </GestureHandlerRootView>
             </QueryClientProvider>
-          </ErrorBoundary>
-        </SafeAreaProvider>
-      </ClerkLoaded>
-    </ClerkProvider>
+          </ClerkLoaded>
+        </ClerkProvider>
+      </ErrorBoundary>
+    </SafeAreaProvider>
   );
 }
